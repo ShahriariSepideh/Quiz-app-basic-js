@@ -5,41 +5,10 @@ const quizData = {
     settings: {
         amount: 10,
         difficulty: 'medium',
-        category: 'art-history'
+        category: 'any'
     },
-    userAnswers: []
-};
-
-const categories = {
-    'art-history': 'تاریخ هنر',
-    'graphics-advertising': 'گرافیک و تبلیغات',
-    'architecture-civilization': 'معماری و تمدن'
-};
-
-const questionsDB = {
-    'art-history': [
-        { q: "نقاشی 'شب پرستاره' اثر کیست؟", a: "ونسان ون گوگ", w: ["پابلو پیکاسو", "لئوناردو داوینچی", "کلود مونه"], d: "medium" },
-        { q: "دوره رنسانس در کجا آغاز شد؟", a: "ایتالیا", w: ["فرانسه", "آلمان", "انگلستان"], d: "easy" },
-        { q: "مشهورترین اثر میکل آنژ چیست؟", a: "آفرینش آدم", w: ["شام آخر", "مونالیزا", "نگهبانان شب"], d: "medium" },
-        { q: "کدام اثر متعلق به داوینچی نیست؟", a: "سقوط ایکاروس", w: ["مونالیزا", "شام آخر", "مرد ویتروویوسی"], d: "hard" },
-        { q: "سبک امپرسیونیسم در کدام قرن بود؟", a: "قرن نوزدهم", w: ["قرن هجدهم", "قرن هفدهم", "قرن بیستم"], d: "medium" }
-    ],
-
-    'graphics-advertising': [
-        { q: "RGB مخفف چیست؟", a: "قرمز، سبز، آبی", w: ["قرمز، زرد، آبی", "قرمز، سبز، سیاه", "قرمز، خاکستری، آبی"], d: "easy" },
-        { q: "نرم‌افزار طراحی وکتور Adobe چیست؟", a: "Illustrator", w: ["Photoshop", "InDesign", "XD"], d: "easy" },
-        { q: "اصطلاح 'لوگو' از کدام زبان است؟", a: "یونانی", w: ["لاتین", "فرانسوی", "آلمانی"], d: "medium" },
-        { q: "کدام اصل طراحی گرافیک نیست؟", a: "تصادفی بودن", w: ["تعادل", "کنتراست", "تکرار"], d: "easy" },
-        { q: "USP در تبلیغات چیست؟", a: "مزیت فروش منحصربفرد", w: ["طرح فروش یکپارچه", "استراتژی ویژه", "طرح خدمات"], d: "medium" }
-    ],
-
-    'architecture-civilization': [
-        { q: "کدام تمدن اهرام مصر را ساخت؟", a: "مصریان باستان", w: ["یونانیان", "رومیان", "بابلیان"], d: "easy" },
-        { q: "معروفترین معبد یونان چیست؟", a: "پارتنون", w: ["معبد زئوس", "اپیداروس", "آکروپولیس"], d: "easy" },
-        { q: "سبک گوتیک در کدام دوره بود؟", a: "قرون وسطی", w: ["رنسانس", "باروک", "نئوکلاسیک"], d: "medium" },
-        { q: "معمار 'ساگارادا فامیلیا' کیست؟", a: "آنتونی گائودی", w: ["فرانک لوید رایت", "لوکوربوزیه", "اسکار نیمایر"], d: "medium" },
-        { q: "تمدن مایا در کجا بود؟", a: "آمریکای مرکزی", w: ["آمریکای جنوبی", "آسیای شرقی", "آفریقای شمالی"], d: "medium" }
-    ]
+    userAnswers: [],
+    categories: []
 };
 
 const elements = {
@@ -80,18 +49,50 @@ const elements = {
     }
 };
 
+
 let timer;
 let timeLeft = 15;
 
-document.addEventListener('DOMContentLoaded', init);
+// راه‌اندازی برنامه
+document.addEventListener('DOMContentLoaded', initializeApp);
 
-function init() {
+async function initializeApp() {
     loadFromStorage();
-    setupEvents();
+    await fetchCategories(); // بارگذاری دسته‌بندی‌ها از API
+    setupEventListeners();
     checkSavedQuiz();
 }
 
-function setupEvents() {
+// دریافت دسته‌بندی‌ها از API
+async function fetchCategories() {
+    try {
+        const response = await fetch('https://opentdb.com/api_category.php');
+        const data = await response.json();
+
+        if (data.trivia_categories && data.trivia_categories.length > 0) {
+            quizData.categories = data.trivia_categories;
+
+            elements.inputs.category.innerHTML = '<option value="any">هر دسته‌ای</option>';
+
+            quizData.categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = category.name;
+                elements.inputs.category.appendChild(option);
+            });
+
+            // تنظیم دسته‌بندی ذخیره شده
+            if (quizData.settings.category !== 'any') {
+                elements.inputs.category.value = quizData.settings.category;
+            }
+        }
+    } catch (error) {
+        console.error('خطا در دریافت دسته‌بندی‌ها:', error);
+        alert('خطا در بارگذاری دسته‌بندی‌ها. لطفا صفحه را رفرش کنید.');
+    }
+}
+
+function setupEventListeners() {
     elements.buttons.start.addEventListener('click', startNewQuiz);
     elements.buttons.continue.addEventListener('click', continueQuiz);
     elements.buttons.next.addEventListener('click', nextQuestion);
@@ -104,8 +105,8 @@ function setupEvents() {
     elements.inputs.category.addEventListener('change', saveSettings);
 }
 
-// شروع کوییز جدید
-function startNewQuiz() {
+// شروع کوییز جدید با API
+async function startNewQuiz() {
     saveSettings();
 
     quizData.questions = [];
@@ -113,65 +114,141 @@ function startNewQuiz() {
     quizData.score = 0;
     quizData.userAnswers = [];
 
-    const { category, amount, difficulty } = quizData.settings;
-    let questions = [...questionsDB[category]];
+    elements.buttons.start.disabled = true;
+    elements.buttons.start.textContent = 'در حال بارگذاری...';
+
+    try {
+        // دریافت سوالات از API
+        const questions = await fetchQuestions();
+
+        if (questions.length === 0) {
+            throw new Error('سوالی یافت نشد. لطفا تنظیمات را تغییر دهید.');
+        }
+
+        quizData.questions = questions;
+        saveToStorage();
+        startQuiz();
+
+    } catch (error) {
+        console.error('خطا:', error);
+        alert(error.message || 'خطا در دریافت سوالات. لطفا دوباره تلاش کنید.');
+    } finally {
+        // بازگرداندن دکمه به حالت عادی
+        elements.buttons.start.disabled = false;
+        elements.buttons.start.textContent = 'شروع کوییز';
+    }
+}
+
+// دریافت سوالات از API
+async function fetchQuestions() {
+    const { amount, difficulty, category } = quizData.settings;
+
+    // ساخت URL API
+    let apiUrl = `https://opentdb.com/api.php?amount=${amount}&type=multiple`;
 
     if (difficulty !== 'any') {
-        questions = questions.filter(q => q.d === difficulty);
+        apiUrl += `&difficulty=${difficulty}`;
     }
 
-    if (questions.length < amount) {
-        questions = [...questionsDB[category]];
+    if (category !== 'any') {
+        apiUrl += `&category=${category}`;
     }
 
-    quizData.questions = shuffleArray(questions).slice(0, amount);
-    saveToStorage();
-    startQuiz();
+    console.log('دریافت سوالات از:', apiUrl);
+
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+
+    // بررسی خطاهای API
+    if (data.response_code === 1) {
+        throw new Error('سوال کافی در این دسته‌بندی یافت نشد');
+    } else if (data.response_code === 2) {
+        throw new Error('پارامترهای API نامعتبر هستند');
+    } else if (data.response_code === 3) {
+        throw new Error('توکن نشست منقضی شده است');
+    } else if (data.response_code === 4) {
+        throw new Error('نتایج کافی برای این درخواست وجود ندارد');
+    } else if (data.response_code !== 0) {
+        throw new Error('خطای ناشناخته از API');
+    }
+
+    // پردازش سوالات دریافتی
+    return data.results.map(processQuestion);
+}
+
+function processQuestion(question) {
+    return {
+        question: decodeHtml(question.question),
+        correct_answer: decodeHtml(question.correct_answer),
+        incorrect_answers: question.incorrect_answers.map(decodeHtml),
+        category: question.category
+    };
+}
+
+function decodeHtml(text) {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
 }
 
 function continueQuiz() {
     showPage('quiz');
-    showQuestion();
+    displayQuestion();
     startTimer();
 }
 
 function startQuiz() {
     showPage('quiz');
-    showQuestion();
+    displayQuestion();
     startTimer();
 }
 
 // نمایش سوال
-function showQuestion() {
+function displayQuestion() {
     if (quizData.currentQuestionIndex >= quizData.questions.length) {
         showResults();
         return;
     }
 
-    const q = quizData.questions[quizData.currentQuestionIndex];
+    const currentQuestion = quizData.questions[quizData.currentQuestionIndex];
 
     elements.quiz.counter.textContent = `سوال ${quizData.currentQuestionIndex + 1}/${quizData.questions.length}`;
     elements.quiz.score.textContent = `امتیاز: ${quizData.score}`;
-    elements.quiz.category.textContent = categories[quizData.settings.category];
-    elements.quiz.question.textContent = q.q;
+    elements.quiz.category.textContent = currentQuestion.category;
+    elements.quiz.question.textContent = currentQuestion.question;
 
     elements.quiz.options.innerHTML = '';
     elements.quiz.feedback.textContent = '';
     elements.quiz.feedback.className = '';
     elements.buttons.next.disabled = true;
 
-    createOptions(q);
+    createRandomizedOptions(currentQuestion);
     saveToStorage();
 }
 
-// ایجاد گزینه‌ها
-function createOptions(question) {
-    const options = [...question.w, question.a];
-    shuffleArray(options);
+// ایجاد گزینه‌ها با چینش تصادفی
+function createRandomizedOptions(question) {
+    const options = [...question.incorrect_answers, question.correct_answer];
+
+    // ایجاد موقعیت تصادفی برای پاسخ صحیح
+    const correctPosition = Math.floor(Math.random() * 4);
+    const shuffledIncorrect = shuffleArray([...question.incorrect_answers]);
+
+    const finalOptions = [];
+    let incorrectIndex = 0;
+
+    for (let i = 0; i < 4; i++) {
+        if (i === correctPosition) {
+            finalOptions.push(question.correct_answer);
+        } else {
+            finalOptions.push(shuffledIncorrect[incorrectIndex]);
+            incorrectIndex++;
+        }
+    }
 
     const labels = ['الف', 'ب', 'ج', 'د'];
 
-    options.forEach((option, index) => {
+    finalOptions.forEach((option, index) => {
         const btn = document.createElement('button');
         btn.className = 'option';
         btn.innerHTML = `<span>${option}</span><span class="option-label">${labels[index]}</span>`;
@@ -187,13 +264,13 @@ function selectOption(selected, button) {
         opt.style.cursor = 'not-allowed';
     });
 
-    const question = quizData.questions[quizData.currentQuestionIndex];
-    const isCorrect = selected === question.a;
+    const currentQuestion = quizData.questions[quizData.currentQuestionIndex];
+    const isCorrect = selected === currentQuestion.correct_answer;
 
     quizData.userAnswers.push({
-        question: question.q,
+        question: currentQuestion.question,
         userAnswer: selected,
-        correctAnswer: question.a,
+        correctAnswer: currentQuestion.correct_answer,
         isCorrect: isCorrect
     });
 
@@ -203,10 +280,10 @@ function selectOption(selected, button) {
         quizData.score++;
     } else {
         button.classList.add('incorrect');
-        showFeedback(`❌ پاسخ نادرست. صحیح: ${question.a}`, 'incorrect');
+        showFeedback(`❌ پاسخ نادرست. صحیح: ${currentQuestion.correct_answer}`, 'incorrect');
 
         document.querySelectorAll('.option').forEach(opt => {
-            if (opt.textContent.includes(question.a)) {
+            if (opt.textContent.includes(currentQuestion.correct_answer)) {
                 opt.classList.add('correct');
             }
         });
@@ -228,7 +305,7 @@ function nextQuestion() {
 
     if (quizData.currentQuestionIndex < quizData.questions.length) {
         resetTimer();
-        showQuestion();
+        displayQuestion();
         startTimer();
     } else {
         showResults();
@@ -332,9 +409,9 @@ function skipQuestion() {
     const question = quizData.questions[quizData.currentQuestionIndex];
 
     quizData.userAnswers.push({
-        question: question.q,
+        question: question.question,
         userAnswer: 'زمان تمام شد',
-        correctAnswer: question.a,
+        correctAnswer: question.correct_answer,
         isCorrect: false
     });
 
@@ -343,14 +420,16 @@ function skipQuestion() {
         opt.style.cursor = 'not-allowed';
     });
 
-    showFeedback(`زمان تمام شد! صحیح: ${question.a}`, 'incorrect');
+    showFeedback(`زمان تمام شد! صحیح: ${question.correct_answer}`, 'incorrect');
     elements.buttons.next.disabled = false;
 
     document.querySelectorAll('.option').forEach(opt => {
-        if (opt.textContent.includes(question.a)) {
+        if (opt.textContent.includes(question.correct_answer)) {
             opt.classList.add('correct');
         }
     });
+
+    saveToStorage();
 }
 
 // ناوبری
@@ -398,12 +477,18 @@ function saveToStorage() {
 function loadFromStorage() {
     const saved = localStorage.getItem('quizData');
     if (saved) {
-        const data = JSON.parse(saved);
-        Object.assign(quizData, data);
+        try {
+            const data = JSON.parse(saved);
+            Object.assign(quizData, data);
 
-        elements.inputs.count.value = quizData.settings.amount;
-        elements.inputs.difficulty.value = quizData.settings.difficulty;
-        elements.inputs.category.value = quizData.settings.category;
+            elements.inputs.count.value = quizData.settings.amount;
+            elements.inputs.difficulty.value = quizData.settings.difficulty;
+            if (quizData.settings.category) {
+                elements.inputs.category.value = quizData.settings.category;
+            }
+        } catch (error) {
+            console.error('خطا در بارگذاری داده‌های ذخیره شده:', error);
+        }
     }
 }
 
@@ -417,7 +502,7 @@ function clearStorage() {
     localStorage.removeItem('quizData');
 }
 
-// ابزار کمکی
+// ابزار کمکی - تصادفی‌سازی آرایه
 function shuffleArray(array) {
     const newArray = [...array];
     for (let i = newArray.length - 1; i > 0; i--) {
