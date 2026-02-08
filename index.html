@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کوییز تخصصی</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <!-- صفحه شروع -->
+    <div id="start-page" class="page active">
+        <div class="card">
+            <h1>کوییز تخصصی</h1>
+            <p class="subtitle">دانش خود را محک بزنید</p>
+
+            <div class="settings">
+                <select id="question-count">
+                    <option value="5">۵ سوال</option>
+                    <option value="10">۱۰ سوال</option>
+                    <option value="15">۱۵ سوال</option>
+                </select>
+
+                <select id="difficulty">
+                    <option value="any">همه سطوح</option>
+                    <option value="easy">آسان</option>
+                    <option value="medium">متوسط</option>
+                    <option value="hard">سخت</option>
+                </select>
+
+                <select id="category">
+                    <option value="art-history">تاریخ هنر</option>
+                    <option value="graphics-advertising">گرافیک و تبلیغات</option>
+                    <option value="architecture-civilization">معماری و تمدن</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button id="start-btn" class="btn primary">شروع کوییز</button>
+                <button id="continue-btn" class="btn secondary" style="display: none">ادامه کوییز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحه کوییز -->
+    <div id="quiz-page" class="page">
+        <div class="card">
+            <div class="quiz-header">
+                <div class="stats">
+                    <span id="question-counter">سوال ۱/۱۰</span>
+                    <span id="score-counter">امتیاز: ۰</span>
+                    <span id="timer">۱۵</span>
+                </div>
+                <h3 id="category-title">دسته‌بندی</h3>
+            </div>
+
+            <div class="question-box">
+                <h2 id="question-text">سوال</h2>
+                <div id="options-container" class="options"></div>
+                <div id="feedback"></div>
+            </div>
+
+            <div class="quiz-footer">
+                <button id="next-btn" class="btn primary" disabled>سوال بعدی</button>
+                <button id="quit-btn" class="btn danger">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحه نتیجه -->
+    <div id="result-page" class="page">
+        <div class="card">
+            <h1>نتایج</h1>
+
+            <div class="result-box">
+                <div class="score-display">
+                    <h2 id="final-score">امتیاز: ۰/۱۰</h2>
+                    <div class="score-circle">
+                        <span id="score-percentage">۰٪</span>
+                    </div>
+                </div>
+
+                <div class="score-details">
+                    <p>صحیح: <span id="correct-answers">۰</span></p>
+                    <p>نادرست: <span id="incorrect-answers">۰</span></p>
+                    <p>مجموع: <span id="total-questions">۰</span></p>
+                </div>
+            </div>
+
+            <div class="review">
+                <h3>مرور سوالات</h3>
+                <div id="questions-list"></div>
+            </div>
+
+            <div class="actions">
+                <button id="restart-btn" class="btn primary">شروع دوباره</button>
+                <button id="new-quiz-btn" class="btn">صفحه اصلی</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
