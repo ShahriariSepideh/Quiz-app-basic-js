@@ -3,61 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>کوییز تخصصی</title>
+    <title>اپلیکیشن کوییز</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
-    <!-- صفحه شروع -->
     <div id="start-page" class="page active">
         <div class="card">
-            <h1>کوییز تخصصی</h1>
-            <p class="subtitle">دانش خود را محک بزنید</p>
-
+            <h1>کوییز آنلاین</h1>
             <div class="settings">
-                <select id="question-count">
-                    <option value="5">۵ سوال</option>
-                    <option value="10">۱۰ سوال</option>
-                    <option value="15">۱۵ سوال</option>
-                </select>
+                <div class="setting-group">
+                    <label for="question-count">تعداد سوالات:</label>
+                    <select id="question-count">
+                        <option value="5">۵ سوال</option>
+                        <option value="10" selected>۱۰ سوال</option>
+                        <option value="15">۱۵ سوال</option>
+                    </select>
+                </div>
 
-                <select id="difficulty">
-                    <option value="any">همه سطوح</option>
-                    <option value="easy">آسان</option>
-                    <option value="medium">متوسط</option>
-                    <option value="hard">سخت</option>
-                </select>
+                <div class="setting-group">
+                    <label for="difficulty">سطح سختی:</label>
+                    <select id="difficulty">
+                        <option value="any">همه سطوح</option>
+                        <option value="easy">آسان</option>
+                        <option value="medium" selected>متوسط</option>
+                        <option value="hard">سخت</option>
+                    </select>
+                </div>
 
-                <select id="category">
-                    <option value="art-history">تاریخ هنر</option>
-                    <option value="graphics-advertising">گرافیک و تبلیغات</option>
-                    <option value="architecture-civilization">معماری و تمدن</option>
-                </select>
+                <div class="setting-group">
+                    <label for="category">دسته‌بندی:</label>
+                    <select id="category"></select>
+                </div>
             </div>
 
             <div class="actions">
-                <button id="start-btn" class="btn primary">شروع کوییز</button>
-                <button id="continue-btn" class="btn secondary" style="display: none">ادامه کوییز</button>
+                <button id="start-btn" class="btn primary">شروع کوییز جدید</button>
+                <button id="continue-btn" class="btn secondary" style="display: none">ادامه کوییز قبلی</button>
+            </div>
+
+            <div id="high-scores-container" class="high-scores" style="display: none;">
+                <h3>آخرین رکوردها</h3>
+                <ul id="high-scores-list"></ul>
             </div>
         </div>
     </div>
 
-    <!-- صفحه کوییز -->
     <div id="quiz-page" class="page">
         <div class="card">
             <div class="quiz-header">
                 <div class="stats">
                     <span id="question-counter">سوال ۱/۱۰</span>
                     <span id="score-counter">امتیاز: ۰</span>
-                    <span id="timer">۱۵</span>
+                    <span class="timer-box">زمان: <span id="timer">۱۵</span> ثانیه</span>
                 </div>
                 <h3 id="category-title">دسته‌بندی</h3>
             </div>
 
             <div class="question-box">
-                <h2 id="question-text">سوال</h2>
+                <h2 id="question-text">در حال بارگذاری سوال...</h2>
                 <div id="options-container" class="options"></div>
-                <div id="feedback"></div>
+                <div id="feedback" class="feedback"></div>
             </div>
 
             <div class="quiz-footer">
@@ -67,39 +73,45 @@
         </div>
     </div>
 
-    <!-- صفحه نتیجه -->
     <div id="result-page" class="page">
         <div class="card">
-            <h1>نتایج</h1>
-
+            <h1>نتایج نهایی</h1>
             <div class="result-box">
                 <div class="score-display">
-                    <h2 id="final-score">امتیاز: ۰/۱۰</h2>
                     <div class="score-circle">
                         <span id="score-percentage">۰٪</span>
                     </div>
+                    <h2 id="final-score">امتیاز: ۰/۱۰</h2>
                 </div>
 
                 <div class="score-details">
-                    <p>صحیح: <span id="correct-answers">۰</span></p>
-                    <p>نادرست: <span id="incorrect-answers">۰</span></p>
-                    <p>مجموع: <span id="total-questions">۰</span></p>
+                    <div class="detail-item">
+                        <span>صحیح:</span>
+                        <span id="correct-answers" class="detail-value correct">۰</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>نادرست:</span>
+                        <span id="incorrect-answers" class="detail-value incorrect">۰</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>مجموع:</span>
+                        <span id="total-questions" class="detail-value">۰</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="review">
+            <div class="review-section">
                 <h3>مرور سوالات</h3>
-                <div id="questions-list"></div>
+                <div id="questions-list" class="questions-list"></div>
             </div>
 
             <div class="actions">
-                <button id="restart-btn" class="btn primary">شروع دوباره</button>
-                <button id="new-quiz-btn" class="btn">صفحه اصلی</button>
+                <button id="restart-btn" class="btn primary">تکرار همین کوییز</button>
+                <button id="new-quiz-btn" class="btn secondary">کوییز جدید</button>
             </div>
         </div>
     </div>
 </div>
-
 <script src="script.js"></script>
 </body>
 </html>
